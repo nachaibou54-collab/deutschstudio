@@ -38,8 +38,9 @@
       --das-color: #34d399; --das-bg: rgba(52,211,153,0.16);
       --shadow-sm: 0 2px 10px rgba(0,0,0,0.25); --shadow-md: 0 12px 30px rgba(0,0,0,0.35); --shadow-lg: 0 20px 44px rgba(0,0,0,0.5);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    input, textarea, .selectable { user-select: text; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, .nav-item, .chip, .level-pill, .flashcard-scene { user-select: none; -webkit-user-select: none; }
+    input, textarea, .selectable, .status-box, p, li, h1, h2, h3, h4, span { user-select: text; -webkit-user-select: text; }
     html, body {
       margin: 0; padding: 0; height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
@@ -256,7 +257,6 @@
 
     <main class="main-content"><div class="main-inner">
 
-      <!-- ACCUEIL -->
       <section class="view active" id="view-home">
         <div class="hero-card">
           <div class="row-between" style="margin-bottom:6px;">
@@ -296,7 +296,6 @@
         </div>
       </section>
 
-      <!-- ATELIER IA -->
       <section class="view" id="view-atelier">
         <h1 class="page-title">Atelier IA, Fiches & Images</h1>
         <p class="page-subtitle">Pose n'importe quelle question, génère des fiches ou crée des images IA.</p>
@@ -327,7 +326,6 @@
         <div id="atelierOutput"></div>
       </section>
 
-      <!-- CHAT & ORAL -->
       <section class="view" id="view-oral">
         <h1 class="page-title">Chat IA & Oral Allemand</h1>
         <p class="page-subtitle">Envoie des messages ou crée des images avec 🎨. Chaque phrase est corrigée.</p>
@@ -358,7 +356,6 @@
         </div>
       </section>
 
-      <!-- VOCABULAIRE & FICHES -->
       <section class="view" id="view-vocab">
         <h1 class="page-title">Vocabulaire & Fiches</h1>
         <p class="page-subtitle">Relis tes fiches IA et révise en Flashcards 3D.</p>
@@ -405,7 +402,6 @@
         </div>
       </section>
 
-      <!-- PARAMÈTRES -->
       <section class="view" id="view-settings">
         <h1 class="page-title">Paramètres</h1>
         <p class="page-subtitle">IA gratuite incluse par défaut, ou connecte ta propre clé Google Gemini (stockée localement dans ton navigateur).</p>
@@ -423,11 +419,14 @@
             <input type="password" class="input" id="inputApiKey" placeholder="Colle ta clé API Google Gemini ici..." autocomplete="off" spellcheck="false" />
             <button class="btn btn-secondary" onclick="toggleApiVisibility()" title="Afficher/Masquer">👁️</button>
           </div>
-          <select class="select" id="selectGeminiModel" style="margin-bottom:14px;">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Recommandé)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-            <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <select class="select" id="selectGeminiModel" style="margin-bottom:12px;" onchange="handleModelSelectChange()">
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Recommandé)</option>
+            <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+            <option value="gemini-3.0-flash">gemini-3.0-flash</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Ancien)</option>
+            <option value="__custom__">Autre modèle (saisie libre)...</option>
           </select>
+          <input type="text" class="input hidden" id="inputCustomModel" placeholder="Nom exact du modèle (ex: gemini-3.5-flash-lite)" style="margin-bottom:12px;" />
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             <button class="btn btn-primary" onclick="saveApiSettings()">💾 Sauvegarder</button>
             <button class="btn btn-outline" onclick="testGeminiConnection()" id="btnTestApi">🔌 Tester Gemini</button>
@@ -483,6 +482,8 @@
 
     const STORAGE_KEY = "deutschstudio_ai_v3";
     const MIN_API_KEY_LENGTH = 8;
+    const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+    const PRESET_MODELS = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.0-flash", "gemini-2.5-flash"];
 
     const LEVEL_DESC = {
       A1: "A1 — Débutant : bases essentielles, présent, articles der/die/das et phrases simples.",
@@ -506,7 +507,7 @@
       { id: "v4", article: "-", word: "verstehen", plural: "-", translation: "comprendre", example: "Ich verstehe das gut.", mastered: false }
     ];
 
-    let state = { level: "A1", xp: 0, streak: 1, lastActiveDate: null, darkMode: false, apiKey: "", model: "gemini-2.5-flash", speechRate: 0.95, vocab: [], fiches: [], currentScenario: "boulangerie", chatHistory: [] };
+    let state = { level: "A1", xp: 0, streak: 1, lastActiveDate: null, darkMode: false, apiKey: "", model: DEFAULT_MODEL, modelMigrated35: true, speechRate: 0.95, vocab: [], fiches: [], currentScenario: "boulangerie", chatHistory: [] };
     let currentGeneratedFiche = null, flashcardIndex = 0, flashcardDeck = [], quizSession = null, recognition = null, isRecording = false;
 
     function getCleanApiKey() {
@@ -518,7 +519,22 @@
 
     function getTodayISO() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
     function loadState() {
-      try { const r = localStorage.getItem(STORAGE_KEY); if (r) state = { ...state, ...JSON.parse(r) }; else state.vocab = [...DEFAULT_VOCAB]; } catch { state.vocab = [...DEFAULT_VOCAB]; }
+      try {
+        const r = localStorage.getItem(STORAGE_KEY);
+        if (r) {
+          const parsed = JSON.parse(r);
+          state = { ...state, ...parsed };
+          if (!parsed.modelMigrated35 && (!parsed.model || ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-pro"].includes(parsed.model))) {
+            state.model = DEFAULT_MODEL;
+            state.modelMigrated35 = true;
+          }
+        } else {
+          state.vocab = [...DEFAULT_VOCAB];
+        }
+      } catch {
+        state.vocab = [...DEFAULT_VOCAB];
+      }
+      if (!state.model) state.model = DEFAULT_MODEL;
       updateStreak(false);
       if (state.darkMode) document.body.classList.add("dark");
       if (!state.chatHistory?.length) initScenarioStarter(state.currentScenario, false);
@@ -628,12 +644,12 @@
       }
     }
 
-    function formatGeminiHttpError(status, apiMsg) {
+    function formatGeminiHttpError(status, apiMsg, modelName) {
       const detail = apiMsg ? ` (${apiMsg})` : "";
       if (status === 400) return `Requête ou clé API refusée par Gemini [400]${detail}`;
       if (status === 401) return `Clé API non reconnue par Gemini [401]${detail}`;
       if (status === 403) return `Accès refusé [403] : vérifie les restrictions de domaine (GitHub Pages) ou les permissions de la clé${detail}`;
-      if (status === 404) return `Modèle « ${state.model} » introuvable sur l'API Gemini [404]${detail}`;
+      if (status === 404) return `Modèle « ${modelName} » introuvable ou obsolète sur l'API Gemini [404]${detail}`;
       if (status === 429) return `Quota Gemini dépassé ou trop de requêtes [429]${detail}`;
       if (status >= 500) return `Serveur Google Gemini temporairement indisponible [${status}]${detail}`;
       return `Erreur Gemini HTTP ${status}${detail}`;
@@ -660,7 +676,7 @@
     async function callGemini(userPrompt, systemPrompt, expectJSON = false) {
       const key = getCleanApiKey();
       if (!key) throw new Error("Aucune clé API Gemini renseignée.");
-      const model = state.model || "gemini-2.5-flash";
+      const model = (state.model || DEFAULT_MODEL).trim();
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
       const body = {
         contents: [{ role: "user", parts: [{ text: userPrompt }] }],
@@ -691,7 +707,7 @@
 
       if (!res.ok) {
         const apiMsg = data?.error?.message || "";
-        throw new Error(formatGeminiHttpError(res.status, apiMsg));
+        throw new Error(formatGeminiHttpError(res.status, apiMsg, model));
       }
 
       const blockReason = data?.promptFeedback?.blockReason;
@@ -749,13 +765,8 @@
           if (res.ok) {
             const imgP = (j?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
             if (imgP) return { imageUrl: `data:${imgP.inlineData.mimeType || "image/png"};base64,${imgP.inlineData.data}`, captionDe, captionFr, vocab, source: "Gemini Image" };
-          } else {
-            const apiMsg = j?.error?.message || `HTTP ${res.status}`;
-            showToast(`⚠️ Image Gemini indisponible (${apiMsg}) — Bascule sur l'IA Image gratuite.`, "error", 5000);
           }
-        } catch {
-          showToast("⚠️ Erreur réseau Gemini Image — Bascule sur l'IA Image gratuite.", "error", 4500);
-        }
+        } catch {}
       }
       const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptEn + ", high quality illustration")}?width=768&height=768&nologo=true&seed=${Math.floor(Math.random()*999999)}`;
       return { imageUrl, captionDe, captionFr, vocab, source: "IA Image Gratuite" };
@@ -821,7 +832,6 @@
       return { replyDe: r.d, replyFr: r.f, correction: { isPerfect: c === txt.trim(), correctedSentence: c, explanation: "Vérifiez les majuscules sur tous les noms communs allemands.", keywords: [{ article: "die", word: "Zeit", plural: "die Zeiten", translation: "le temps" }] } };
     }
 
-    /* ATELIER IA */
     function quickAtelier(mode, txt) { document.getElementById("atelierPrompt").value = txt; handleAtelierSubmit(mode); }
     async function handleAtelierSubmit(mode) {
       const promptText = document.getElementById("atelierPrompt").value.trim();
@@ -918,7 +928,6 @@
       if (c > 0) { saveState(); renderGlobalStats(); if (currentGeneratedFiche?.id === fid) renderGeneratedFiche(f, document.getElementById("atelierOutput")); addXP(c * 5, `${c} mot(s) ajouté(s)`); }
     }
 
-    /* QUIZ + FISHER-YATES */
     function shuffleFisherYates(q) {
       const t = q.options.map((text, idx) => ({ text, ok: idx === q.correctIndex }));
       for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
@@ -980,7 +989,6 @@
         </div>`;
     }
 
-    /* CHAT & ORAL */
     function initScenarioStarter(k, sv = true) {
       const sc = SCENARIOS[k] || SCENARIOS.boulangerie; state.currentScenario = k;
       state.chatHistory = [{ role: "ai", textDe: sc.starterDe, textFr: sc.starterFr }]; if (sv) saveState();
@@ -1050,7 +1058,6 @@
     document.getElementById("btnSendChat").addEventListener("click", sendChatMessage);
     document.getElementById("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChatMessage(); });
 
-    /* VOCAB & FICHES */
     function setVocabSubTab(sub) {
       const f = sub === "fiches";
       document.getElementById("subTabFiches").classList.toggle("hidden", !f);
@@ -1108,7 +1115,6 @@
       flashcardIndex = (flashcardIndex + 1) % flashcardDeck.length; renderFlashcard();
     }
 
-    /* PARAMÈTRES */
     function setApiFeedback(message = "", status = "") {
       const box = document.getElementById("settingsApiFeedback");
       if (!box) return;
@@ -1121,9 +1127,38 @@
       box.textContent = message;
     }
 
+    function handleModelSelectChange() {
+      const sel = document.getElementById("selectGeminiModel");
+      const customInp = document.getElementById("inputCustomModel");
+      if (sel.value === "__custom__") {
+        customInp.classList.remove("hidden");
+        if (!customInp.value.trim()) customInp.value = state.model || DEFAULT_MODEL;
+      } else {
+        customInp.classList.add("hidden");
+      }
+    }
+
+    function getSelectedModelValue() {
+      const sel = document.getElementById("selectGeminiModel");
+      if (sel.value === "__custom__") {
+        return (document.getElementById("inputCustomModel").value || "").trim() || DEFAULT_MODEL;
+      }
+      return sel.value || DEFAULT_MODEL;
+    }
+
     function syncSettingsUI() {
       document.getElementById("inputApiKey").value = state.apiKey || "";
-      document.getElementById("selectGeminiModel").value = state.model || "gemini-2.5-flash";
+      const sel = document.getElementById("selectGeminiModel");
+      const customInp = document.getElementById("inputCustomModel");
+      const currentModel = state.model || DEFAULT_MODEL;
+      if (PRESET_MODELS.includes(currentModel)) {
+        sel.value = currentModel;
+        customInp.classList.add("hidden");
+      } else {
+        sel.value = "__custom__";
+        customInp.value = currentModel;
+        customInp.classList.remove("hidden");
+      }
       document.getElementById("rangeSpeechRate").value = state.speechRate || 0.95;
       document.getElementById("speechRateLabel").textContent = `${Number(state.speechRate || 0.95).toFixed(2)}x`;
       const hasKey = hasValidApiKey();
@@ -1141,7 +1176,8 @@
         return false;
       }
       state.apiKey = rawKey;
-      state.model = document.getElementById("selectGeminiModel").value;
+      state.model = getSelectedModelValue();
+      state.modelMigrated35 = true;
       saveState(); renderGlobalStats(); syncSettingsUI();
       if (rawKey) {
         setApiFeedback(`Clé enregistrée localement dans ce navigateur (modèle : ${state.model}). Clique sur « Tester Gemini » pour vérifier la connexion.`, "ok");
