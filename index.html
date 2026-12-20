@@ -148,6 +148,7 @@
     .badge-primary { background: var(--primary-soft); color: var(--primary); }
     .badge-accent { background: var(--accent-soft); color: var(--accent); }
     .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
     .badge-der { background: var(--der-bg); color: var(--der-color); }
     .badge-die { background: var(--die-bg); color: var(--die-color); }
     .badge-das { background: var(--das-bg); color: var(--das-color); }
@@ -155,6 +156,10 @@
     .fiche-block { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .fiche-block h4 { margin: 0 0 8px; font-size: 0.92rem; }
     .fiche-block ul { margin: 0; padding-left: 18px; line-height: 1.55; font-size: 0.9rem; }
+
+    .status-box { margin-top: 12px; padding: 11px 14px; border-radius: 12px; font-size: 0.85rem; line-height: 1.45; border: 1px solid var(--border); background: var(--bg); }
+    .status-box.ok { border-color: var(--success); background: var(--success-soft); color: var(--success); }
+    .status-box.err { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
 
     .example-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 12px; background: var(--bg-elevated); border: 1px solid var(--border); margin-bottom: 8px; }
     .example-de { font-weight: 700; font-size: 0.95rem; margin-bottom: 2px; }
@@ -201,9 +206,11 @@
     .quiz-option.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
     .quiz-letter { width: 28px; height: 28px; border-radius: 9px; background: var(--bg-subtle); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.82rem; flex-shrink: 0; }
 
-    .toast-container { position: fixed; top: calc(var(--header-height) + var(--safe-top) + 10px); left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: max-content; max-width: 90vw; }
-    .toast { background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 650; box-shadow: var(--shadow-md); }
+    .toast-container { position: fixed; top: calc(var(--header-height) + var(--safe-top) + 10px); left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; width: max-content; max-width: 92vw; }
+    .toast { background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 14px; font-size: 0.85rem; font-weight: 650; box-shadow: var(--shadow-md); text-align: center; line-height: 1.35; }
     body.dark .toast { background: #f8fafc; color: #0f172a; }
+    .toast.toast-error { background: var(--danger) !important; color: #fff !important; }
+    .toast.toast-success { background: var(--success) !important; color: #fff !important; }
 
     .typing-dots { display: inline-flex; gap: 5px; padding: 4px 2px; }
     .typing-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: bounceDot 1.1s infinite ease-in-out; }
@@ -307,7 +314,7 @@
           <div class="row-between" style="margin-top:12px;">
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-primary" id="btnAtelierSend" onclick="handleAtelierSubmit('fiche')">✨ Créer Fiche</button>
-              <button class="btn btn-secondary" onclick="handleAtelierSubmit('question')">💡 Répondre</button>
+              <button class="btn btn-secondary" id="btnAtelierQuestion" onclick="handleAtelierSubmit('question')">💡 Répondre</button>
               <button class="btn btn-accent" id="btnAtelierImage" onclick="handleAtelierSubmit('image')">🎨 Image IA</button>
             </div>
             <button class="btn btn-outline btn-sm" onclick="openQuizLauncher('Quiz Allemand (' + state.level + ')', currentGeneratedFiche)">🎯 Quiz</button>
@@ -401,7 +408,7 @@
       <!-- PARAMÈTRES -->
       <section class="view" id="view-settings">
         <h1 class="page-title">Paramètres</h1>
-        <p class="page-subtitle">IA gratuite incluse par défaut, ou connecte ta propre clé Google Gemini.</p>
+        <p class="page-subtitle">IA gratuite incluse par défaut, ou connecte ta propre clé Google Gemini (stockée localement dans ton navigateur).</p>
 
         <div class="card">
           <div class="section-title"><span>📲 Installer l'app</span><span class="badge badge-primary">PWA</span></div>
@@ -411,10 +418,10 @@
 
         <div class="card">
           <div class="section-title"><span>🤖 Moteur IA (Gemini intégré)</span><span class="badge badge-success" id="settingsApiBadge">IA Gratuite Active</span></div>
-          <p class="muted" style="margin-top:0;">Sans clé, l'IA gratuite intégrée répond et génère des images. Si tu ajoutes ta clé Google Gemini (gratuite sur <em>aistudio.google.com</em>), tout passe directement par Gemini.</p>
+          <p class="muted" style="margin-top:0;">Sans clé, l'IA gratuite intégrée répond et génère des images. Tu peux saisir n'importe quelle clé API Google Gemini valide (commençant par <code>AQ.</code>, <code>AIza...</code> ou autre) : elle reste enregistrée uniquement dans le <code>localStorage</code> de ce navigateur.</p>
           <div style="display:flex; gap:8px; margin-bottom:12px;">
-            <input type="password" class="input" id="inputApiKey" placeholder="Clé API Google Gemini (AIzaSy...)" autocomplete="off" />
-            <button class="btn btn-secondary" onclick="toggleApiVisibility()">👁️</button>
+            <input type="password" class="input" id="inputApiKey" placeholder="Colle ta clé API Google Gemini ici..." autocomplete="off" spellcheck="false" />
+            <button class="btn btn-secondary" onclick="toggleApiVisibility()" title="Afficher/Masquer">👁️</button>
           </div>
           <select class="select" id="selectGeminiModel" style="margin-bottom:14px;">
             <option value="gemini-2.5-flash">gemini-2.5-flash (Recommandé)</option>
@@ -426,6 +433,7 @@
             <button class="btn btn-outline" onclick="testGeminiConnection()" id="btnTestApi">🔌 Tester Gemini</button>
             <button class="btn btn-danger-soft" onclick="clearApiKey()">Effacer la clé</button>
           </div>
+          <div id="settingsApiFeedback" class="status-box hidden"></div>
         </div>
 
         <div class="card">
@@ -474,6 +482,8 @@
     }
 
     const STORAGE_KEY = "deutschstudio_ai_v3";
+    const MIN_API_KEY_LENGTH = 8;
+
     const LEVEL_DESC = {
       A1: "A1 — Débutant : bases essentielles, présent, articles der/die/das et phrases simples.",
       A2: "A2 — Élémentaire : Perfekt, comparatifs et situations quotidiennes.",
@@ -498,6 +508,13 @@
 
     let state = { level: "A1", xp: 0, streak: 1, lastActiveDate: null, darkMode: false, apiKey: "", model: "gemini-2.5-flash", speechRate: 0.95, vocab: [], fiches: [], currentScenario: "boulangerie", chatHistory: [] };
     let currentGeneratedFiche = null, flashcardIndex = 0, flashcardDeck = [], quizSession = null, recognition = null, isRecording = false;
+
+    function getCleanApiKey() {
+      return (state.apiKey || "").trim();
+    }
+    function hasValidApiKey() {
+      return getCleanApiKey().length >= MIN_API_KEY_LENGTH;
+    }
 
     function getTodayISO() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,"0")}-${String(n.getDate()).padStart(2,"0")}`; }
     function loadState() {
@@ -539,12 +556,15 @@
     }
     document.getElementById("btnThemeToggle").addEventListener("click", toggleDarkMode);
 
-    function showToast(msg) {
+    function showToast(msg, type = "info", duration = 2600) {
       const c = document.getElementById("toastContainer"), el = document.createElement("div");
-      el.className = "toast"; el.textContent = msg; c.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s"; setTimeout(() => el.remove(), 260); }, 2500);
+      el.className = "toast" + (type === "error" ? " toast-error" : type === "success" ? " toast-success" : "");
+      el.textContent = msg; c.appendChild(el);
+      const ms = type === "error" ? Math.max(duration, 5500) : duration;
+      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.25s"; setTimeout(() => el.remove(), 260); }, ms);
     }
     function escapeHtml(s) { return s == null ? "" : String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;"); }
+    function escapeJsAttr(s) { return escapeHtml(String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/\r?\n/g, " ")); }
 
     function renderGlobalStats() {
       document.getElementById("hdrStreak").textContent = state.streak;
@@ -564,7 +584,7 @@
       document.getElementById("heroXpText").textContent = `${state.xp} XP`;
       document.getElementById("heroNextRank").textContent = `Prochain palier : ${cur.nx} XP`;
 
-      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+      const hasKey = hasValidApiKey();
       document.getElementById("apiStatusDot").classList.toggle("online", hasKey);
       document.getElementById("heroModeBadge").textContent = hasKey ? `Gemini (${state.model})` : "🤖 IA Gratuite Intégrée";
       document.getElementById("currentLevelLabel").textContent = `Niveau ${state.level}`;
@@ -604,8 +624,19 @@
       try { return JSON.parse(c); } catch {
         const a = c.indexOf("{"), b = c.lastIndexOf("}");
         if (a !== -1 && b > a) return JSON.parse(c.slice(a, b + 1));
-        throw new Error("JSON invalide");
+        throw new Error("Réponse JSON invalide reçue de l'IA.");
       }
+    }
+
+    function formatGeminiHttpError(status, apiMsg) {
+      const detail = apiMsg ? ` (${apiMsg})` : "";
+      if (status === 400) return `Requête ou clé API refusée par Gemini [400]${detail}`;
+      if (status === 401) return `Clé API non reconnue par Gemini [401]${detail}`;
+      if (status === 403) return `Accès refusé [403] : vérifie les restrictions de domaine (GitHub Pages) ou les permissions de la clé${detail}`;
+      if (status === 404) return `Modèle « ${state.model} » introuvable sur l'API Gemini [404]${detail}`;
+      if (status === 429) return `Quota Gemini dépassé ou trop de requêtes [429]${detail}`;
+      if (status >= 500) return `Serveur Google Gemini temporairement indisponible [${status}]${detail}`;
+      return `Erreur Gemini HTTP ${status}${detail}`;
     }
 
     async function callFreeAI(userPrompt, systemPrompt, expectJSON = false) {
@@ -619,7 +650,7 @@
           })
         });
         clearTimeout(t);
-        if (!res.ok) throw new Error("Serveur occupé");
+        if (!res.ok) throw new Error(`IA gratuite indisponible (HTTP ${res.status})`);
         let raw = await res.text();
         try { const env = JSON.parse(raw); if (env?.choices?.[0]?.message?.content) raw = env.choices[0].message.content; } catch {}
         return expectJSON ? extractJSON(raw) : raw;
@@ -627,23 +658,69 @@
     }
 
     async function callGemini(userPrompt, systemPrompt, expectJSON = false) {
-      const key = (state.apiKey || "").trim(), model = state.model || "gemini-2.5-flash";
+      const key = getCleanApiKey();
+      if (!key) throw new Error("Aucune clé API Gemini renseignée.");
+      const model = state.model || "gemini-2.5-flash";
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-      const body = { contents: [{ role: "user", parts: [{ text: userPrompt }] }], systemInstruction: { parts: [{ text: systemPrompt }] }, generationConfig: { temperature: expectJSON ? 0.45 : 0.7 } };
+      const body = {
+        contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: { temperature: expectJSON ? 0.45 : 0.7 }
+      };
       if (expectJSON) body.generationConfig.responseMimeType = "application/json";
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error("Vide");
+
+      const ctrl = new AbortController();
+      const timeout = setTimeout(() => ctrl.abort(), 25000);
+      let res;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+          signal: ctrl.signal
+        });
+      } catch (err) {
+        clearTimeout(timeout);
+        if (err.name === "AbortError") throw new Error("Délai dépassé : Google Gemini n'a pas répondu à temps.");
+        throw new Error("Impossible de joindre Google Gemini (vérifie ta connexion Internet ou un bloqueur réseau).");
+      }
+      clearTimeout(timeout);
+
+      let data = null;
+      try { data = await res.json(); } catch {}
+
+      if (!res.ok) {
+        const apiMsg = data?.error?.message || "";
+        throw new Error(formatGeminiHttpError(res.status, apiMsg));
+      }
+
+      const blockReason = data?.promptFeedback?.blockReason;
+      if (blockReason) {
+        throw new Error(`Contenu bloqué par les filtres Gemini (${blockReason}).`);
+      }
+
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const text = parts.map(p => p.text || "").join("").trim();
+      if (!text) {
+        const finish = data?.candidates?.[0]?.finishReason;
+        throw new Error(finish ? `Réponse Gemini vide (raison : ${finish}).` : "Réponse Gemini vide.");
+      }
       return expectJSON ? extractJSON(text) : text;
     }
 
     async function callAI(userPrompt, systemPrompt, expectJSON = false) {
-      if ((state.apiKey || "").trim().length > 10) {
-        try { return await callGemini(userPrompt, systemPrompt, expectJSON); } catch {}
+      if (hasValidApiKey()) {
+        try {
+          return await callGemini(userPrompt, systemPrompt, expectJSON);
+        } catch (geminiErr) {
+          showToast(`⚠️ ${geminiErr.message} — Bascule sur l'IA gratuite.`, "error", 6000);
+        }
       }
-      try { return await callFreeAI(userPrompt, systemPrompt, expectJSON); } catch { return null; }
+      try {
+        return await callFreeAI(userPrompt, systemPrompt, expectJSON);
+      } catch {
+        return null;
+      }
     }
 
     async function generateAIImageData(promptText) {
@@ -657,16 +734,28 @@
         if (meta) { promptEn = meta.promptEn || promptText; captionDe = meta.captionDe || promptText; captionFr = meta.captionFr || promptText; vocab = meta.vocab || []; }
       } catch {}
 
-      if ((state.apiKey || "").trim().length > 10) {
+      if (hasValidApiKey()) {
         try {
-          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
-          const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ contents: [{ parts: [{ text: promptEn }] }], generationConfig: { responseModalities: ["IMAGE", "TEXT"] } }) });
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(getCleanApiKey())}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptEn }] }],
+              generationConfig: { responseModalities: ["IMAGE", "TEXT"] }
+            })
+          });
+          const j = await res.json().catch(() => null);
           if (res.ok) {
-            const j = await res.json();
-            const imgP = (j.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
+            const imgP = (j?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
             if (imgP) return { imageUrl: `data:${imgP.inlineData.mimeType || "image/png"};base64,${imgP.inlineData.data}`, captionDe, captionFr, vocab, source: "Gemini Image" };
+          } else {
+            const apiMsg = j?.error?.message || `HTTP ${res.status}`;
+            showToast(`⚠️ Image Gemini indisponible (${apiMsg}) — Bascule sur l'IA Image gratuite.`, "error", 5000);
           }
-        } catch {}
+        } catch {
+          showToast("⚠️ Erreur réseau Gemini Image — Bascule sur l'IA Image gratuite.", "error", 4500);
+        }
       }
       const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(promptEn + ", high quality illustration")}?width=768&height=768&nologo=true&seed=${Math.floor(Math.random()*999999)}`;
       return { imageUrl, captionDe, captionFr, vocab, source: "IA Image Gratuite" };
@@ -685,7 +774,7 @@
       };
       return {
         title: `Fiche : ${promptText.slice(0, 40)}`, category: "Allemand", level: state.level,
-        summary: "Fiche locale hors-ligne (connecte Internet ou Gemini pour une fiche complète sur mesure).",
+        summary: "Fiche locale hors-ligne (connecte Internet ou vérifie ta clé Gemini pour une fiche complète sur mesure).",
         rules: ["Règle V2 : verbe conjugué en 2e position.", "Majuscule obligatoire sur tous les noms communs."],
         tips: ["Utilise 🔊 pour écouter chaque phrase."], traps: ["« bekommen » = recevoir (pas devenir = werden)."],
         examples: [{ de: "Heute habe ich viel Zeit zum Lernen.", fr: "Aujourd'hui j'ai du temps pour apprendre." }, exUser],
@@ -738,9 +827,9 @@
       const promptText = document.getElementById("atelierPrompt").value.trim();
       if (!promptText) return showToast("Écris ta demande d'abord !");
       const loader = document.getElementById("atelierLoader"), lTxt = document.getElementById("atelierLoaderText"), out = document.getElementById("atelierOutput");
-      const b1 = document.getElementById("btnAtelierSend"), b2 = document.getElementById("btnAtelierImage");
+      const b1 = document.getElementById("btnAtelierSend"), b2 = document.getElementById("btnAtelierQuestion"), b3 = document.getElementById("btnAtelierImage");
       lTxt.textContent = mode === "image" ? "L'IA dessine ton image..." : "L'IA prépare ta réponse...";
-      loader.classList.remove("hidden"); b1.disabled = true; b2.disabled = true;
+      loader.classList.remove("hidden"); b1.disabled = true; b2.disabled = true; b3.disabled = true;
       try {
         if (mode === "image") {
           renderGeneratedImageCard(await generateAIImageData(promptText), promptText, out);
@@ -748,7 +837,7 @@
         } else if (mode === "question") {
           const sys = `Professeur d'allemand (${state.level}). ${getVocabContextPrompt()} Réponds en français en JSON : {"title":"Titre","answer":"Explication détaillée","examples":[{"de":"...","fr":"..."}],"tip":"Astuce"}`;
           const res = await callAI(promptText, sys, true);
-          renderQuickAnswer(res || { title: "Réponse rapide", answer: `Explication pour « ${promptText} » : vérifie la place du verbe (V2) et les majuscules.`, examples: [{ de: "Ich möchte heute Deutsch üben.", fr: "Je veux pratiquer l'allemand." }], tip: "Connecte Internet pour la réponse IA complète." });
+          renderQuickAnswer(res || { title: "Réponse rapide (mode local)", answer: `Explication pour « ${promptText} » : vérifie la place du verbe (V2) et les majuscules.`, examples: [{ de: "Ich möchte heute Deutsch üben.", fr: "Je veux pratiquer l'allemand." }], tip: "Connecte Internet ou vérifie ta clé Gemini pour la réponse IA complète." });
           addXP(10, "Réponse IA");
         } else {
           const sys = `Professeur d'allemand (${state.level}). ${getVocabContextPrompt()} Génère une fiche JSON : {"title":"...","category":"Grammaire|Vocabulaire|Conjugaison|Expression","level":"${state.level}","summary":"...","rules":["..."],"tips":["..."],"traps":["..."],"examples":[{"de":"...","fr":"..."}],"vocabulaire":[{"article":"der|die|das|-","word":"...","plural":"...","translation":"...","example":"..."}]}`;
@@ -759,28 +848,29 @@
           renderGeneratedFiche(fiche, out);
           addXP(15, "Fiche générée");
         }
-      } catch {
+      } catch (err) {
+        showToast("Erreur : " + (err.message || "Mode local activé."), "error");
         const fb = buildOfflineFiche(promptText); fb.id = "f_" + Date.now(); currentGeneratedFiche = fb; renderGeneratedFiche(fb, out);
-      } finally { loader.classList.add("hidden"); b1.disabled = false; b2.disabled = false; }
+      } finally { loader.classList.add("hidden"); b1.disabled = false; b2.disabled = false; b3.disabled = false; }
     }
 
     function renderGeneratedImageCard(img, promptText, container) {
       const vHtml = (img.vocab || []).map(v => `
         <div class="vocab-item">
-          <div>${v.article && v.article !== "-" ? `<span class="badge badge-${v.article}">${escapeHtml(v.article)}</span> ` : ""}<strong>${escapeHtml(v.word)}</strong><div class="muted">${escapeHtml(v.translation)}</div></div>
-          <button class="audio-btn" onclick="speakGerman('${escapeHtml((v.article !== "-" ? v.article + " " : "") + v.word).replace(/'/g,"\\'")}')">🔊</button>
+          <div>${v.article && v.article !== "-" ? `<span class="badge badge-${escapeHtml(v.article)}">${escapeHtml(v.article)}</span> ` : ""}<strong>${escapeHtml(v.word)}</strong><div class="muted">${escapeHtml(v.translation)}</div></div>
+          <button class="audio-btn" onclick="speakGerman('${escapeJsAttr((v.article !== "-" ? v.article + " " : "") + v.word)}')">🔊</button>
         </div>`).join("");
       container.innerHTML = `
         <div class="card fiche-container">
           <div class="fiche-header"><div><span class="badge badge-accent">🎨 ${escapeHtml(img.source)}</span><h3 style="margin:6px 0 0;">Image générée</h3></div><a class="btn btn-outline btn-sm" href="${escapeHtml(img.imageUrl)}" target="_blank" rel="noopener">↗️ Ouvrir</a></div>
           <div class="ai-img-wrap"><img src="${escapeHtml(img.imageUrl)}" alt="${escapeHtml(promptText)}" onerror="this.parentElement.innerHTML='<div style=\\'padding:20px;text-align:center;\\'>⚠️ Image indisponible hors-ligne.</div>'" /></div>
-          <div class="example-row"><div><div class="example-de">${escapeHtml(img.captionDe)}</div><div class="example-fr">${escapeHtml(img.captionFr)}</div></div><button class="audio-btn" onclick="speakGerman('${escapeHtml(img.captionDe).replace(/'/g,"\\'")}')">🔊</button></div>
+          <div class="example-row"><div><div class="example-de">${escapeHtml(img.captionDe)}</div><div class="example-fr">${escapeHtml(img.captionFr)}</div></div><button class="audio-btn" onclick="speakGerman('${escapeJsAttr(img.captionDe)}')">🔊</button></div>
           ${vHtml ? `<div class="fiche-block"><h4>🗂️ Vocabulaire lié</h4>${vHtml}</div>` : ""}
         </div>`;
     }
 
     function renderQuickAnswer(d) {
-      const ex = (d.examples || []).map(e => `<div class="example-row"><div><div class="example-de">${escapeHtml(e.de)}</div><div class="example-fr">${escapeHtml(e.fr)}</div></div><button class="audio-btn" onclick="speakGerman('${escapeHtml(e.de).replace(/'/g,"\\'")}')">🔊</button></div>`).join("");
+      const ex = (d.examples || []).map(e => `<div class="example-row"><div><div class="example-de">${escapeHtml(e.de)}</div><div class="example-fr">${escapeHtml(e.fr)}</div></div><button class="audio-btn" onclick="speakGerman('${escapeJsAttr(e.de)}')">🔊</button></div>`).join("");
       document.getElementById("atelierOutput").innerHTML = `<div class="card fiche-container"><div class="fiche-header"><h3 style="margin:0;">💡 ${escapeHtml(d.title)}</h3><span class="badge badge-primary">${escapeHtml(state.level)}</span></div><p class="selectable" style="line-height:1.55;">${escapeHtml(d.answer)}</p>${ex ? `<div class="fiche-block"><h4>🇩🇪 Exemples</h4>${ex}</div>` : ""}${d.tip ? `<div class="fiche-block"><h4>✨ Astuce</h4><p style="margin:0;font-size:0.9rem;">${escapeHtml(d.tip)}</p></div>` : ""}</div>`;
     }
 
@@ -790,23 +880,23 @@
 
     function renderGeneratedFiche(f, container) {
       const saved = isFicheSaved(f.id);
-      const ex = (f.examples || []).map(e => `<div class="example-row"><div><div class="example-de selectable">${escapeHtml(e.de)}</div><div class="example-fr selectable">${escapeHtml(e.fr)}</div></div><button class="audio-btn" onclick="speakGerman('${escapeHtml(e.de).replace(/'/g,"\\'")}')">🔊</button></div>`).join("");
+      const ex = (f.examples || []).map(e => `<div class="example-row"><div><div class="example-de selectable">${escapeHtml(e.de)}</div><div class="example-fr selectable">${escapeHtml(e.fr)}</div></div><button class="audio-btn" onclick="speakGerman('${escapeJsAttr(e.de)}')">🔊</button></div>`).join("");
       const voc = (f.vocabulaire || []).map((v, i) => {
-        const added = isVocabSaved(v.word), art = v.article && v.article !== "-" ? `<span class="badge badge-${v.article}">${escapeHtml(v.article)}</span>` : "";
-        return `<div class="vocab-item"><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${art}<strong>${escapeHtml(v.word)}</strong>${v.plural && v.plural !== "-" ? `<span class="muted">(pl. ${escapeHtml(v.plural)})</span>` : ""}</div><div class="muted">${escapeHtml(v.translation)}</div></div><div style="display:flex;gap:6px;"><button class="audio-btn" onclick="speakGerman('${escapeHtml((v.article !== "-" ? v.article + " " : "") + v.word).replace(/'/g,"\\'")}')">🔊</button><button class="btn btn-sm ${added ? "btn-success" : "btn-primary"}" onclick="addFicheWordToVocab('${f.id}',${i},this)" ${added ? "disabled" : ""}>${added ? "✓" : "+ Vocab"}</button></div></div>`;
+        const added = isVocabSaved(v.word), art = v.article && v.article !== "-" ? `<span class="badge badge-${escapeHtml(v.article)}">${escapeHtml(v.article)}</span>` : "";
+        return `<div class="vocab-item"><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${art}<strong>${escapeHtml(v.word)}</strong>${v.plural && v.plural !== "-" ? `<span class="muted">(pl. ${escapeHtml(v.plural)})</span>` : ""}</div><div class="muted">${escapeHtml(v.translation)}</div></div><div style="display:flex;gap:6px;"><button class="audio-btn" onclick="speakGerman('${escapeJsAttr((v.article !== "-" ? v.article + " " : "") + v.word)}')">🔊</button><button class="btn btn-sm ${added ? "btn-success" : "btn-primary"}" onclick="addFicheWordToVocab('${escapeJsAttr(f.id)}',${i},this)" ${added ? "disabled" : ""}>${added ? "✓" : "+ Vocab"}</button></div></div>`;
       }).join("");
       container.innerHTML = `
         <div class="card fiche-container">
           <div class="fiche-header">
             <div><div style="display:flex;gap:6px;margin-bottom:6px;"><span class="badge badge-primary">${escapeHtml(f.category || "Fiche")}</span><span class="badge badge-accent">${escapeHtml(f.level || state.level)}</span></div><h3 style="margin:0;font-size:1.18rem;">${escapeHtml(f.title)}</h3></div>
-            <div style="display:flex;gap:6px;"><button class="btn btn-sm ${saved ? "btn-success" : "btn-primary"}" id="btnSaveFiche_${f.id}" onclick="saveCurrentFiche('${f.id}')">${saved ? "✓ Sauvegardée" : "💾 Sauvegarder"}</button><button class="btn btn-sm btn-outline" onclick="openQuizFromFiche('${f.id}')">🎯 Quiz</button></div>
+            <div style="display:flex;gap:6px;"><button class="btn btn-sm ${saved ? "btn-success" : "btn-primary"}" id="btnSaveFiche_${escapeHtml(f.id)}" onclick="saveCurrentFiche('${escapeJsAttr(f.id)}')">${saved ? "✓ Sauvegardée" : "💾 Sauvegarder"}</button><button class="btn btn-sm btn-outline" onclick="openQuizFromFiche('${escapeJsAttr(f.id)}')">🎯 Quiz</button></div>
           </div>
           <p class="selectable" style="line-height:1.55;margin-top:0;">${escapeHtml(f.summary)}</p>
           ${f.rules?.length ? `<div class="fiche-block"><h4>📘 Règles</h4><ul>${f.rules.map(r => `<li>${escapeHtml(r)}</li>`).join("")}</ul></div>` : ""}
           ${f.tips?.length ? `<div class="fiche-block"><h4>💡 Astuces</h4><ul>${f.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>` : ""}
           ${f.traps?.length ? `<div class="fiche-block" style="border-color:var(--danger-soft);"><h4>⚠️ Pièges</h4><ul>${f.traps.map(t => `<li>${escapeHtml(t)}</li>`).join("")}</ul></div>` : ""}
           ${ex ? `<div class="fiche-block"><h4>🇩🇪 Exemples</h4>${ex}</div>` : ""}
-          ${voc ? `<div class="fiche-block"><div class="row-between" style="margin-bottom:8px;"><h4 style="margin:0;">🗂️ Vocabulaire</h4><button class="btn btn-sm btn-secondary" onclick="addAllFicheVocab('${f.id}')">+ Tout ajouter</button></div>${voc}</div>` : ""}
+          ${voc ? `<div class="fiche-block"><div class="row-between" style="margin-bottom:8px;"><h4 style="margin:0;">🗂️ Vocabulaire</h4><button class="btn btn-sm btn-secondary" onclick="addAllFicheVocab('${escapeJsAttr(f.id)}')">+ Tout ajouter</button></div>${voc}</div>` : ""}
         </div>`;
     }
 
@@ -909,15 +999,15 @@
         if (m.role === "ai") return `
           <div class="msg-wrap ai"><div class="msg-bubble">
             ${m.imageUrl ? `<div class="ai-img-wrap" style="min-height:160px;margin:0 0 8px;"><img src="${escapeHtml(m.imageUrl)}" alt="Image IA" /></div>` : ""}
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;"><span class="selectable">${escapeHtml(m.textDe)}</span><button class="audio-btn" style="width:30px;height:30px;" onclick="speakGerman('${escapeHtml(m.textDe).replace(/'/g,"\\'")}')">🔊</button></div>
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;"><span class="selectable">${escapeHtml(m.textDe)}</span><button class="audio-btn" style="width:30px;height:30px;" onclick="speakGerman('${escapeJsAttr(m.textDe)}')">🔊</button></div>
             ${m.textFr ? `<div class="msg-translation selectable">${escapeHtml(m.textFr)}</div>` : ""}
           </div></div>`;
         const corr = m.correction;
         const kw = (corr?.keywords || []).map((k, ki) => {
-          const add = isVocabSaved(k.word), art = k.article && k.article !== "-" ? `<span class="badge badge-${k.article}">${escapeHtml(k.article)}</span> ` : "";
+          const add = isVocabSaved(k.word), art = k.article && k.article !== "-" ? `<span class="badge badge-${escapeHtml(k.article)}">${escapeHtml(k.article)}</span> ` : "";
           return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px dashed var(--border);"><span>${art}<strong>${escapeHtml(k.word)}</strong> — ${escapeHtml(k.translation)}</span><button class="btn btn-sm ${add?"btn-success":"btn-secondary"}" style="padding:3px 8px;font-size:0.72rem;" onclick="addDlgKw(${idx},${ki},this)" ${add?"disabled":""}>${add?"✓":"+ Vocab"}</button></div>`;
         }).join("");
-        return `<div class="msg-wrap user"><div class="msg-bubble selectable">${escapeHtml(m.text)}</div>${corr ? `<details class="correction-details"><summary><span>${corr.isPerfect ? "✅ Parfait ! Analyse" : "📝 Correction & explication"}</span><span>▾</span></summary><div class="correction-body"><div style="margin-bottom:6px;"><strong>Correction :</strong> <span style="color:var(--success);font-weight:700;">${escapeHtml(corr.correctedSentence)}</span> <button class="audio-btn" style="width:24px;height:24px;display:inline-flex;vertical-align:middle;" onclick="speakGerman('${escapeHtml(corr.correctedSentence).replace(/'/g,"\\'")}')">🔊</button></div><div style="margin-bottom:8px;"><strong>Explication :</strong> ${escapeHtml(corr.explanation)}</div>${kw ? `<div><strong>Mots clés :</strong>${kw}</div>` : ""}</div></details>` : ""}</div>`;
+        return `<div class="msg-wrap user"><div class="msg-bubble selectable">${escapeHtml(m.text)}</div>${corr ? `<details class="correction-details"><summary><span>${corr.isPerfect ? "✅ Parfait ! Analyse" : "📝 Correction & explication"}</span><span>▾</span></summary><div class="correction-body"><div style="margin-bottom:6px;"><strong>Correction :</strong> <span style="color:var(--success);font-weight:700;">${escapeHtml(corr.correctedSentence)}</span> <button class="audio-btn" style="width:24px;height:24px;display:inline-flex;vertical-align:middle;" onclick="speakGerman('${escapeJsAttr(corr.correctedSentence)}')">🔊</button></div><div style="margin-bottom:8px;"><strong>Explication :</strong> ${escapeHtml(corr.explanation)}</div>${kw ? `<div><strong>Mots clés :</strong>${kw}</div>` : ""}</div></details>` : ""}</div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
     }
@@ -934,7 +1024,7 @@
       inp.value = ""; state.chatHistory.push({ role: "user", text: "🎨 Image : " + txt, correction: null }); renderChat();
       const box = document.getElementById("chatBox"), tp = document.createElement("div"); tp.className = "msg-wrap ai"; tp.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`; box.appendChild(tp); box.scrollTop = box.scrollHeight;
       try { const im = await generateAIImageData(txt); state.chatHistory.push({ role: "ai", imageUrl: im.imageUrl, textDe: im.captionDe, textFr: im.captionFr }); addXP(15, "Image générée"); }
-      catch { state.chatHistory.push({ role: "ai", textDe: "Bild nicht verfügbar.", textFr: "Image indisponible." }); }
+      catch (err) { state.chatHistory.push({ role: "ai", textDe: "Bild nicht verfügbar.", textFr: err.message || "Image indisponible." }); }
       saveState(); renderChat();
     }
 
@@ -952,7 +1042,8 @@
         um.correction = res.correction; state.chatHistory.push({ role: "ai", textDe: res.replyDe, textFr: res.replyFr });
         saveState(); renderChat(); addXP(12, "Échange allemand");
         if (document.getElementById("chkAutoSpeak").checked) speakGerman(res.replyDe);
-      } catch {
+      } catch (err) {
+        showToast("Erreur chat : " + (err.message || "mode local activé."), "error");
         const fb = buildOfflineReply(txt, state.currentScenario); um.correction = fb.correction; state.chatHistory.push({ role: "ai", textDe: fb.replyDe, textFr: fb.replyFr }); saveState(); renderChat();
       }
     }
@@ -972,7 +1063,7 @@
       const c = document.getElementById("savedFichesList"), q = (document.getElementById("searchFichesInput")?.value || "").toLowerCase().trim();
       const list = state.fiches.filter(f => !q || (f.title||"").toLowerCase().includes(q) || (f.summary||"").toLowerCase().includes(q));
       if (!list.length) { c.innerHTML = `<div class="card" style="text-align:center;padding:24px;"><div style="font-size:2rem;">📄</div><h3>Aucune fiche</h3><p class="muted">Crée une fiche dans l'Atelier IA et clique sur Sauvegarder.</p><button class="btn btn-primary btn-sm" onclick="switchTab('atelier')">Atelier IA</button></div>`; return; }
-      c.innerHTML = list.map(f => `<div class="card"><div class="row-between" style="margin-bottom:6px;"><div style="display:flex;gap:6px;"><span class="badge badge-primary">${escapeHtml(f.category||"Fiche")}</span><span class="badge badge-accent">${escapeHtml(f.level||state.level)}</span></div><button class="btn btn-danger-soft btn-sm" onclick="delFiche('${f.id}')">🗑️</button></div><h3 style="margin:4px 0 6px;">${escapeHtml(f.title)}</h3><p class="muted" style="margin:0 0 12px;">${escapeHtml(f.summary)}</p><div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="openSavedFiche('${f.id}')">📖 Relire</button><button class="btn btn-outline btn-sm" onclick="openQuizFromFiche('${f.id}')">🎯 Quiz</button></div></div>`).join("");
+      c.innerHTML = list.map(f => `<div class="card"><div class="row-between" style="margin-bottom:6px;"><div style="display:flex;gap:6px;"><span class="badge badge-primary">${escapeHtml(f.category||"Fiche")}</span><span class="badge badge-accent">${escapeHtml(f.level||state.level)}</span></div><button class="btn btn-danger-soft btn-sm" onclick="delFiche('${escapeJsAttr(f.id)}')">🗑️</button></div><h3 style="margin:4px 0 6px;">${escapeHtml(f.title)}</h3><p class="muted" style="margin:0 0 12px;">${escapeHtml(f.summary)}</p><div style="display:flex;gap:8px;"><button class="btn btn-primary btn-sm" onclick="openSavedFiche('${escapeJsAttr(f.id)}')">📖 Relire</button><button class="btn btn-outline btn-sm" onclick="openQuizFromFiche('${escapeJsAttr(f.id)}')">🎯 Quiz</button></div></div>`).join("");
     }
     function openSavedFiche(id) { const f = state.fiches.find(x => x.id === id); if (!f) return; currentGeneratedFiche = f; switchTab("atelier"); renderGeneratedFiche(f, document.getElementById("atelierOutput")); }
     function delFiche(id) { state.fiches = state.fiches.filter(f => f.id !== id); saveState(); renderGlobalStats(); renderSavedFiches(); showToast("Supprimée."); }
@@ -989,8 +1080,8 @@
       const list = state.vocab.filter(v => !q || v.word.toLowerCase().includes(q) || v.translation.toLowerCase().includes(q));
       if (!list.length) { c.innerHTML = `<p class="muted" style="text-align:center;">Aucun mot.</p>`; return; }
       c.innerHTML = list.map(v => {
-        const art = v.article && v.article !== "-" ? `<span class="badge badge-${v.article}">${escapeHtml(v.article)}</span> ` : "", full = (v.article && v.article !== "-" ? v.article + " " : "") + v.word;
-        return `<div class="vocab-item"><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${art}<strong>${escapeHtml(v.word)}</strong>${v.plural && v.plural !== "-" ? `<span class="muted">(pl. ${escapeHtml(v.plural)})</span>` : ""}${v.mastered ? `<span class="badge badge-success">✓</span>` : ""}</div><div class="muted">${escapeHtml(v.translation)}</div></div><div style="display:flex;gap:6px;"><button class="audio-btn" onclick="speakGerman('${escapeHtml(full).replace(/'/g,"\\'")}')">🔊</button><button class="btn btn-danger-soft btn-sm" onclick="delVocab('${v.id}')">✕</button></div></div>`;
+        const art = v.article && v.article !== "-" ? `<span class="badge badge-${escapeHtml(v.article)}">${escapeHtml(v.article)}</span> ` : "", full = (v.article && v.article !== "-" ? v.article + " " : "") + v.word;
+        return `<div class="vocab-item"><div><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${art}<strong>${escapeHtml(v.word)}</strong>${v.plural && v.plural !== "-" ? `<span class="muted">(pl. ${escapeHtml(v.plural)})</span>` : ""}${v.mastered ? `<span class="badge badge-success">✓</span>` : ""}</div><div class="muted">${escapeHtml(v.translation)}</div></div><div style="display:flex;gap:6px;"><button class="audio-btn" onclick="speakGerman('${escapeJsAttr(full)}')">🔊</button><button class="btn btn-danger-soft btn-sm" onclick="delVocab('${escapeJsAttr(v.id)}')">✕</button></div></div>`;
       }).join("");
     }
     function startFlashcards() {
@@ -1002,12 +1093,12 @@
       const st = document.getElementById("flashcardStage");
       if (!flashcardDeck.length) { st.innerHTML = `<p class="muted" style="text-align:center;padding:18px 0;">Aucune carte dans ce filtre.</p>`; return; }
       if (flashcardIndex >= flashcardDeck.length) flashcardIndex = 0;
-      const card = flashcardDeck[flashcardIndex], art = card.article && card.article !== "-" ? `<span class="badge badge-${card.article}" style="font-size:0.9rem;margin-bottom:8px;">${escapeHtml(card.article)}</span>` : "", full = (card.article && card.article !== "-" ? card.article + " " : "") + card.word;
+      const card = flashcardDeck[flashcardIndex], art = card.article && card.article !== "-" ? `<span class="badge badge-${escapeHtml(card.article)}" style="font-size:0.9rem;margin-bottom:8px;">${escapeHtml(card.article)}</span>` : "", full = (card.article && card.article !== "-" ? card.article + " " : "") + card.word;
       st.innerHTML = `
         <div class="row-between muted" style="margin-top:10px;font-size:0.8rem;"><span>Carte ${flashcardIndex+1}/${flashcardDeck.length}</span><span>Touche pour retourner ↻</span></div>
         <div class="flashcard-scene" onclick="this.querySelector('.flashcard-inner').classList.toggle('is-flipped')"><div class="flashcard-inner">
-          <div class="flashcard-face">${art}<div style="font-size:1.7rem;font-weight:850;margin-bottom:10px;">${escapeHtml(card.word)}</div><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();speakGerman('${escapeHtml(full).replace(/'/g,"\\'")}')">🔊 Écouter</button></div>
-          <div class="flashcard-face flashcard-back"><div style="font-size:1.3rem;font-weight:800;color:var(--primary);margin-bottom:6px;">${escapeHtml(card.translation)}</div>${card.plural && card.plural !== "-" ? `<div class="muted" style="margin-bottom:8px;">Pluriel : <strong>${escapeHtml(card.plural)}</strong></div>` : ""}${card.example ? `<div style="font-size:0.88rem;font-style:italic;margin-bottom:10px;">« ${escapeHtml(card.example)} »</div>` : ""}<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();speakGerman('${escapeHtml(card.example||full).replace(/'/g,"\\'")}')">🔊 Exemple</button></div>
+          <div class="flashcard-face">${art}<div style="font-size:1.7rem;font-weight:850;margin-bottom:10px;">${escapeHtml(card.word)}</div><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();speakGerman('${escapeJsAttr(full)}')">🔊 Écouter</button></div>
+          <div class="flashcard-face flashcard-back"><div style="font-size:1.3rem;font-weight:800;color:var(--primary);margin-bottom:6px;">${escapeHtml(card.translation)}</div>${card.plural && card.plural !== "-" ? `<div class="muted" style="margin-bottom:8px;">Pluriel : <strong>${escapeHtml(card.plural)}</strong></div>` : ""}${card.example ? `<div style="font-size:0.88rem;font-style:italic;margin-bottom:10px;">« ${escapeHtml(card.example)} »</div>` : ""}<button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();speakGerman('${escapeJsAttr(card.example||full)}')">🔊 Exemple</button></div>
         </div></div>
         <div style="display:flex;gap:10px;"><button class="btn btn-secondary" style="flex:1;" onclick="markFlash(false)">🔁 À revoir</button><button class="btn btn-success" style="flex:1;" onclick="markFlash(true)">✅ Je maîtrise (+10 XP)</button></div>`;
     }
@@ -1018,23 +1109,81 @@
     }
 
     /* PARAMÈTRES */
+    function setApiFeedback(message = "", status = "") {
+      const box = document.getElementById("settingsApiFeedback");
+      if (!box) return;
+      if (!message) {
+        box.className = "status-box hidden";
+        box.textContent = "";
+        return;
+      }
+      box.className = "status-box" + (status === "ok" ? " ok" : status === "err" ? " err" : "");
+      box.textContent = message;
+    }
+
     function syncSettingsUI() {
       document.getElementById("inputApiKey").value = state.apiKey || "";
       document.getElementById("selectGeminiModel").value = state.model || "gemini-2.5-flash";
       document.getElementById("rangeSpeechRate").value = state.speechRate || 0.95;
       document.getElementById("speechRateLabel").textContent = `${Number(state.speechRate || 0.95).toFixed(2)}x`;
-      const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
-      document.getElementById("settingsApiBadge").textContent = hasKey ? "Gemini connecté" : "IA Gratuite Active";
+      const hasKey = hasValidApiKey();
+      const badge = document.getElementById("settingsApiBadge");
+      badge.textContent = hasKey ? "Gemini configuré" : "IA Gratuite Active";
+      badge.className = "badge " + (hasKey ? "badge-primary" : "badge-success");
     }
     function toggleApiVisibility() { const i = document.getElementById("inputApiKey"); i.type = i.type === "password" ? "text" : "password"; }
-    function saveApiSettings() { state.apiKey = document.getElementById("inputApiKey").value.trim(); state.model = document.getElementById("selectGeminiModel").value; saveState(); renderGlobalStats(); syncSettingsUI(); showToast(state.apiKey ? "Clé Gemini activée !" : "IA Gratuite active."); }
-    function clearApiKey() { state.apiKey = ""; document.getElementById("inputApiKey").value = ""; saveState(); renderGlobalStats(); syncSettingsUI(); showToast("Clé effacée."); }
-    async function testGeminiConnection() {
-      saveApiSettings(); if (!state.apiKey) return showToast("Entre d'abord ta clé Gemini.");
-      const b = document.getElementById("btnTestApi"); b.disabled = true; b.textContent = "⏳...";
-      try { const r = await callGemini("Réponds 'Hallo! Gemini OK.'", "Test.", false); showToast("✅ " + r.slice(0, 40)); }
-      catch (e) { showToast("❌ " + e.message); } finally { b.disabled = false; b.textContent = "🔌 Tester Gemini"; }
+
+    function saveApiSettings() {
+      const rawKey = document.getElementById("inputApiKey").value.trim();
+      if (rawKey.length > 0 && rawKey.length < MIN_API_KEY_LENGTH) {
+        setApiFeedback(`Clé trop courte (${rawKey.length} caractères). Vérifie que tu as bien collé la clé complète (minimum ${MIN_API_KEY_LENGTH} caractères).`, "err");
+        showToast("Clé trop courte.", "error");
+        return false;
+      }
+      state.apiKey = rawKey;
+      state.model = document.getElementById("selectGeminiModel").value;
+      saveState(); renderGlobalStats(); syncSettingsUI();
+      if (rawKey) {
+        setApiFeedback(`Clé enregistrée localement dans ce navigateur (modèle : ${state.model}). Clique sur « Tester Gemini » pour vérifier la connexion.`, "ok");
+        showToast("Clé Gemini sauvegardée !", "success");
+      } else {
+        setApiFeedback("Aucune clé saisie : l'application utilise l'IA gratuite intégrée.", "");
+        showToast("IA Gratuite active.");
+      }
+      return true;
     }
+
+    function clearApiKey() {
+      state.apiKey = "";
+      document.getElementById("inputApiKey").value = "";
+      saveState(); renderGlobalStats(); syncSettingsUI();
+      setApiFeedback("Clé effacée du navigateur. Mode IA Gratuite réactivé.", "");
+      showToast("Clé effacée.");
+    }
+
+    async function testGeminiConnection() {
+      if (!saveApiSettings()) return;
+      if (!hasValidApiKey()) {
+        setApiFeedback("Entre d'abord ta clé API Google Gemini ci-dessus puis réessaie.", "err");
+        return showToast("Entre d'abord ta clé Gemini.", "error");
+      }
+      const b = document.getElementById("btnTestApi");
+      b.disabled = true; b.textContent = "⏳ Test...";
+      setApiFeedback(`Connexion à Gemini (${state.model}) en cours...`, "");
+      try {
+        const r = await callGemini("Réponds simplement : Hallo! Gemini OK.", "Tu es un test de connexion.", false);
+        const msg = `✅ Connexion Gemini réussie (${state.model}) : ${r.slice(0, 80)}`;
+        setApiFeedback(msg, "ok");
+        showToast(msg, "success");
+      } catch (e) {
+        const errMsg = `❌ Échec Gemini : ${e.message}`;
+        setApiFeedback(errMsg, "err");
+        showToast(errMsg, "error", 6500);
+      } finally {
+        b.disabled = false; b.textContent = "🔌 Tester Gemini";
+      }
+    }
+
     function updateSpeechRate(v) { state.speechRate = parseFloat(v); document.getElementById("speechRateLabel").textContent = `${state.speechRate.toFixed(2)}x`; saveState(); }
     function exportUserData() { const b = new Blob([JSON.stringify({ ...state, apiKey: "***" }, null, 2)], { type: "application/json" }), u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = `deutschstudio-${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(u); }
     function resetAllData() { if (!confirm("Tout réinitialiser ?")) return; localStorage.removeItem(STORAGE_KEY); location.reload(); }
